@@ -568,7 +568,7 @@
     if (!media || !cover || !reveal) return;
 
     if (!window.gsap || !window.ScrollTrigger || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      media.style.clipPath = 'inset(0% 0% 0% 0% round 0px)';
+      media.style.transform = 'none';
       if (fade) fade.style.opacity = '0';
       cover.style.opacity = '0';
       reveal.style.opacity = '1';
@@ -582,24 +582,23 @@
     gsap.registerPlugin(window.ScrollTrigger);
     window.ScrollTrigger.config({ ignoreMobileResize: true });
     const isDesktop = window.innerWidth >= 900;
-    const closedClip = isDesktop
-      ? 'inset(25% 28% 4% 28% round 0px)'
-      : 'inset(25% 4% 11% 4% round 0px)';
+    const startScale = isDesktop ? 0.68 : 0.86;
+    const startY = isDesktop ? 8 : 4;
 
-    // Entrance: curtain-like frame opens + wordmark settles
+    // Entrance: gentle wordmark & frame settle
     gsap.from('.portal-word', {
-      y: 22,
+      y: 18,
       opacity: 0,
-      duration: 1.0,
-      delay: 0.1,
+      duration: 0.9,
+      delay: 0.08,
       ease: 'expo.out'
     });
     gsap.fromTo(media,
-      { clipPath: isDesktop ? 'inset(34% 38% 18% 38% round 0px)' : 'inset(32% 14% 20% 14% round 0px)' },
-      { clipPath: closedClip, duration: 1.15, delay: 0.08, ease: 'expo.out' }
+      { scale: startScale * 0.92, yPercent: startY, opacity: 0.6 },
+      { scale: startScale, yPercent: startY, opacity: 1, duration: 1.0, delay: 0.05, ease: 'expo.out' }
     );
 
-    // Scroll scene: arch expands to full screen, cover fades out, editorial copy appears
+    // Scroll scene: pure GPU transform + opacity (zero clip-path repaints)
     const scrollTl = gsap.timeline({
       scrollTrigger: {
         trigger: '#act-1',
@@ -615,13 +614,13 @@
 
     scrollTl
       .fromTo(media,
-        { clipPath: closedClip },
-        { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', duration: 0.45 },
+        { scale: startScale, yPercent: startY },
+        { scale: 1, yPercent: 0, ease: 'none', duration: 0.48 },
         0
       )
-      .to('.portal-media__fade', { opacity: 0, ease: 'none', duration: 0.4 }, 0)
-      .to('.portal-media__scrim', { opacity: 1, ease: 'none', duration: 0.42 }, 0.08)
-      .to('.portal-word', { scale: 1.12, opacity: 0, ease: 'none', duration: 0.28 }, 0)
+      .to('.portal-media__fade', { opacity: 0, ease: 'none', duration: 0.42 }, 0)
+      .to('.portal-media__scrim', { opacity: 1, ease: 'none', duration: 0.44 }, 0.08)
+      .to('.portal-word', { scale: 1.1, opacity: 0, ease: 'none', duration: 0.28 }, 0)
       .to('.portal-cover__top, .portal-cover__bottom', { opacity: 0, ease: 'none', duration: 0.25 }, 0)
       .to(reveal, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.35 }, 0.3);
 

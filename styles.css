@@ -240,24 +240,23 @@ section[id] { scroll-margin-top: 72px; }
   inset: 0;
   z-index: 2;
   background: var(--bg);
-  clip-path: inset(25% 4% 11% 4% round 0px);
   pointer-events: none;
-  will-change: clip-path;
+  transform: scale(0.86) translateY(4%);
+  transform-origin: center center;
+  will-change: transform;
 }
 .portal-media__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 10%;
+  object-position: center 14%;
   mix-blend-mode: multiply;
   filter: contrast(1.04);
-  transform: scale(1);
-  will-change: transform;
 }
 .portal-media__fade {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 74% 58% at 50% 58%, transparent 42%, var(--bg) 96%);
+  background: radial-gradient(ellipse 88% 82% at 50% 50%, transparent 62%, var(--bg) 100%);
   pointer-events: none;
   will-change: opacity;
 }
@@ -274,7 +273,7 @@ section[id] { scroll-margin-top: 72px; }
   z-index: 3;
   height: 100%;
   padding-top: 14px;
-  padding-bottom: 96px;
+  padding-bottom: 24px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -791,10 +790,10 @@ section[id] { scroll-margin-top: 72px; }
   .act--cover { height: 205vh; padding: 0; }
   .portal-sticky { top: 64px; height: calc(100vh - 64px); }
   .portal-media {
-    clip-path: inset(25% 28% 4% 28% round 0px);
+    transform: scale(0.68) translateY(8%);
   }
   .portal-media__fade {
-    background: radial-gradient(ellipse 38% 58% at 50% 62%, transparent 35%, var(--bg) 96%);
+    background: radial-gradient(ellipse 64% 84% at 50% 50%, transparent 46%, var(--bg) 96%);
   }
   .portal-media__img { object-position: center 14%; }
   .portal-cover { padding-top: 22px; padding-bottom: 28px; z-index: auto; }
