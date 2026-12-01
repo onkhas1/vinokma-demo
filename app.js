@@ -573,10 +573,10 @@
     let expanded = false;
     function syncScrollState() {
       const y = window.scrollY;
-      if (!expanded && y > 24) {
+      if (!expanded && y > 16) {
         expanded = true;
         coverAct.classList.add('is-expanded');
-      } else if (expanded && y < 12) {
+      } else if (expanded && y <= 3) {
         expanded = false;
         coverAct.classList.remove('is-expanded');
       }
