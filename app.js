@@ -563,23 +563,28 @@
     const media = document.getElementById('portal-media');
     const cover = document.getElementById('portal-cover');
     const reveal = document.getElementById('portal-reveal');
+    const fade = document.getElementById('portal-fade');
+    const dock = document.querySelector('.mobile-dock');
     if (!media || !cover || !reveal) return;
 
     if (!window.gsap || !window.ScrollTrigger || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       media.style.clipPath = 'inset(0% 0% 0% 0% round 0px)';
+      if (fade) fade.style.opacity = '0';
       cover.style.opacity = '0';
       reveal.style.opacity = '1';
       reveal.style.transform = 'none';
       reveal.classList.add('is-interactive');
+      if (dock) dock.classList.add('is-shown');
       return;
     }
 
     const gsap = window.gsap;
     gsap.registerPlugin(window.ScrollTrigger);
+    window.ScrollTrigger.config({ ignoreMobileResize: true });
     const isDesktop = window.innerWidth >= 900;
     const closedClip = isDesktop
       ? 'inset(25% 28% 4% 28% round 0px)'
-      : 'inset(19% 4% 14% 4% round 0px)';
+      : 'inset(25% 4% 11% 4% round 0px)';
 
     // Entrance: curtain-like frame opens + wordmark settles
     gsap.from('.portal-word', {
@@ -590,7 +595,7 @@
       ease: 'expo.out'
     });
     gsap.fromTo(media,
-      { clipPath: isDesktop ? 'inset(32% 38% 20% 38% round 0px)' : 'inset(28% 14% 24% 14% round 0px)' },
+      { clipPath: isDesktop ? 'inset(34% 38% 18% 38% round 0px)' : 'inset(32% 14% 20% 14% round 0px)' },
       { clipPath: closedClip, duration: 1.15, delay: 0.08, ease: 'expo.out' }
     );
 
@@ -600,9 +605,10 @@
         trigger: '#act-1',
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.25,
+        scrub: true,
         onUpdate: self => {
           reveal.classList.toggle('is-interactive', self.progress > 0.38);
+          if (dock) dock.classList.toggle('is-shown', self.progress > 0.55);
         }
       }
     });
@@ -610,12 +616,12 @@
     scrollTl
       .fromTo(media,
         { clipPath: closedClip },
-        { clipPath: 'inset(0% 0% 0% 0% round 0px)', maskImage: 'radial-gradient(ellipse 140% 140% at 50% 50%, #000 100%, #000 100%)', ease: 'none', duration: 0.45 },
+        { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', duration: 0.45 },
         0
       )
-      .to('.portal-media__img', { scale: 1, ease: 'none', duration: 0.45 }, 0)
+      .to('.portal-media__fade', { opacity: 0, ease: 'none', duration: 0.4 }, 0)
       .to('.portal-media__scrim', { opacity: 1, ease: 'none', duration: 0.42 }, 0.08)
-      .to('.portal-word', { scale: 1.16, opacity: 0, ease: 'none', duration: 0.28 }, 0)
+      .to('.portal-word', { scale: 1.12, opacity: 0, ease: 'none', duration: 0.28 }, 0)
       .to('.portal-cover__top, .portal-cover__bottom', { opacity: 0, ease: 'none', duration: 0.25 }, 0)
       .to(reveal, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.35 }, 0.3);
 
@@ -629,7 +635,7 @@
           trigger: '.footer--monument',
           start: 'top bottom',
           end: 'bottom bottom',
-          scrub: 0.5
+          scrub: true
         }
       }
     );
