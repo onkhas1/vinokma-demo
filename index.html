@@ -52,61 +52,60 @@
   </aside>
 
   <main>
-    <!-- ==================== ACT I: COVER / OVERTURE ==================== -->
+    <!-- ==================== ACT I: STICKY PORTAL SCENE ==================== -->
     <section class="act act--cover" id="act-1" data-act="act1">
-      <div class="container hero__grid">
-        <div class="hero__editorial">
-          <div class="kicker">
-            <span>Акт I · Мария Винокурова</span>
-            <span class="dot">·</span>
-            <span>Член РАС</span>
-            <span class="dot">·</span>
-            <span>W&amp;W by Simple</span>
+      <div class="portal-sticky">
+        <!-- Expanding photo layer -->
+        <div class="portal-media" id="portal-media">
+          <img src="assets/hero-bw.jpg" alt="Мария Винокурова — сомелье VINOKMA" class="portal-media__img" fetchpriority="high">
+          <div class="portal-media__scrim"></div>
+        </div>
+
+        <!-- Initial editorial cover overlay (fades/splits as portal opens) -->
+        <div class="container portal-cover" id="portal-cover">
+          <div class="portal-cover__top">
+            <div class="kicker">
+              <span>Мария Винокурова</span>
+              <span class="dot">·</span>
+              <span>Член РАС</span>
+              <span class="dot">·</span>
+              <span>W&amp;W by Simple</span>
+            </div>
+            <button type="button" class="meta-link" data-jump-event="riesling">
+              5 декабря · Рислинги →
+            </button>
           </div>
 
-          <h1 class="hero__title">
+          <div class="portal-cover__center">
+            <div class="portal-word" aria-hidden="true">VINOKMA</div>
+          </div>
+
+          <div class="portal-cover__bottom">
+            <span>Барнаул · ул. Партизанская, 70</span>
+            <a href="#act-2" class="portal-scroll-cue">Листайте ↓</a>
+          </div>
+        </div>
+
+        <!-- Revealed copy + CTA once the portal opens -->
+        <div class="container portal-reveal" id="portal-reveal">
+          <p class="kicker portal-reveal__kicker">W&amp;W by Simple · Барнаул</p>
+          <h1 class="hero__title portal-reveal__title">
             Вино <em>без снобизма.</em><br>
-            Вечера, которые<br>
-            не&nbsp;как&nbsp;обычно.
+            Вечера, которые не&nbsp;как&nbsp;обычно.
           </h1>
-
-          <p class="hero__lead">
-            Авторские дегустации в&nbsp;Барнауле, закрытые гастро-ужины, новогодние корпоративы под&nbsp;ключ и&nbsp;винные туры.
+          <p class="hero__lead portal-reveal__lead">
+            Авторские дегустации, закрытые гастро-ужины, новогодние корпоративы под&nbsp;ключ и&nbsp;винные туры.
           </p>
-
-          <div class="hero__actions">
+          <div class="hero__actions portal-reveal__actions">
             <a href="#act-2" class="btn btn--primary">
               <span>Этикетки декабря</span>
               <span aria-hidden="true">↓</span>
             </a>
-            <a href="#act-4" class="btn btn--outline">
-              <span>Корпоратив / Событие под ключ</span>
+            <a href="#act-4" class="btn btn--outline portal-reveal__outline">
+              <span>Корпоратив / Событие</span>
             </a>
           </div>
-
-          <div class="hero__meta">
-            <div>
-              <span class="meta-label">Резиденция</span>
-              <span class="meta-val">W&amp;W by Simple · ул.&nbsp;Партизанская,&nbsp;70</span>
-            </div>
-            <div>
-              <span class="meta-label">Ближайший вечер</span>
-              <button type="button" class="meta-link" data-jump-event="riesling">
-                5 декабря · Рислинги →
-              </button>
-            </div>
-          </div>
         </div>
-
-        <figure class="hero__visual" data-cursor="VINOKMA">
-          <div class="hero__frame">
-            <img src="assets/hero-bw.jpg" alt="Мария Винокурова — сомелье VINOKMA" class="hero__img" fetchpriority="high">
-          </div>
-          <figcaption class="hero__caption">
-            <span>@vinokma</span>
-            <span>Dec 2026 · Barnaul</span>
-          </figcaption>
-        </figure>
       </div>
     </section>
 
@@ -334,11 +333,12 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer footer--monument">
     <div class="container footer__inner">
       <span><strong>VINOKMA</strong> · Мария Винокурова · Барнаул</span>
       <span>W&amp;W by Simple, ул. Партизанская, 70 · Issue 12 / 2026</span>
     </div>
+    <div class="footer__word" aria-hidden="true">VINOKMA</div>
   </footer>
 
   <!-- Mobile Floating Bottom Dock -->
@@ -398,6 +398,8 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

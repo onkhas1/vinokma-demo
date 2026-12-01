@@ -558,8 +558,86 @@
     }
   }
 
+  // ---------- Sticky Portal Hero & ScrollTrigger Scenes ----------
+  function initMonumentMotion() {
+    const media = document.getElementById('portal-media');
+    const cover = document.getElementById('portal-cover');
+    const reveal = document.getElementById('portal-reveal');
+    if (!media || !cover || !reveal) return;
+
+    if (!window.gsap || !window.ScrollTrigger || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      media.style.clipPath = 'inset(0% 0% 0% 0% round 0px)';
+      cover.style.opacity = '0';
+      reveal.style.opacity = '1';
+      reveal.style.transform = 'none';
+      reveal.classList.add('is-interactive');
+      return;
+    }
+
+    const gsap = window.gsap;
+    gsap.registerPlugin(window.ScrollTrigger);
+    const isDesktop = window.innerWidth >= 900;
+    const closedClip = isDesktop
+      ? 'inset(25% 28% 4% 28% round 0px)'
+      : 'inset(19% 4% 14% 4% round 0px)';
+
+    // Entrance: curtain-like frame opens + wordmark settles
+    gsap.from('.portal-word', {
+      y: 22,
+      opacity: 0,
+      duration: 1.0,
+      delay: 0.1,
+      ease: 'expo.out'
+    });
+    gsap.fromTo(media,
+      { clipPath: isDesktop ? 'inset(32% 38% 20% 38% round 0px)' : 'inset(28% 14% 24% 14% round 0px)' },
+      { clipPath: closedClip, duration: 1.15, delay: 0.08, ease: 'expo.out' }
+    );
+
+    // Scroll scene: arch expands to full screen, cover fades out, editorial copy appears
+    const scrollTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '#act-1',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.25,
+        onUpdate: self => {
+          reveal.classList.toggle('is-interactive', self.progress > 0.38);
+        }
+      }
+    });
+
+    scrollTl
+      .fromTo(media,
+        { clipPath: closedClip },
+        { clipPath: 'inset(0% 0% 0% 0% round 0px)', maskImage: 'radial-gradient(ellipse 140% 140% at 50% 50%, #000 100%, #000 100%)', ease: 'none', duration: 0.45 },
+        0
+      )
+      .to('.portal-media__img', { scale: 1, ease: 'none', duration: 0.45 }, 0)
+      .to('.portal-media__scrim', { opacity: 1, ease: 'none', duration: 0.42 }, 0.08)
+      .to('.portal-word', { scale: 1.16, opacity: 0, ease: 'none', duration: 0.28 }, 0)
+      .to('.portal-cover__top, .portal-cover__bottom', { opacity: 0, ease: 'none', duration: 0.25 }, 0)
+      .to(reveal, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.35 }, 0.3);
+
+    gsap.fromTo('.footer__word',
+      { yPercent: 28, opacity: 0.4 },
+      {
+        yPercent: 10,
+        opacity: 0.94,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.footer--monument',
+          start: 'top bottom',
+          end: 'bottom bottom',
+          scrub: 0.5
+        }
+      }
+    );
+  }
+
   // Init
   renderDeck('all');
   updateBrief();
   bindCursorTargets();
+  initMonumentMotion();
 })();
