@@ -5,7 +5,7 @@
     {
       id: 'champagne',
       wine: 'champagne',
-      moodText: 'Оттенок: Золотая Шампань · Cristal',
+      moodText: 'Золотая Шампань · Cristal',
       tags: ['bubbles'],
       date: '12 декабря · 19:00',
       title: 'Шампань',
@@ -24,7 +24,7 @@
     {
       id: 'riesling',
       wine: 'riesling',
-      moodText: 'Оттенок: Соломенный Рислинг',
+      moodText: 'Соломенный Рислинг',
       tags: ['deep'],
       date: '5 декабря · 19:00',
       title: 'Рислинги',
@@ -43,7 +43,7 @@
     {
       id: 'burgundy',
       wine: 'burgundy',
-      moodText: 'Оттенок: Глубокий рубин Бургундии',
+      moodText: 'Рубиновая Бургундия',
       tags: ['deep'],
       date: '19 декабря · 19:00',
       title: 'Бургундия',
@@ -62,7 +62,7 @@
     {
       id: 'sparkling',
       wine: 'sparkling',
-      moodText: 'Оттенок: Игристое Брют',
+      moodText: 'Игристое Брют',
       tags: ['bubbles'],
       date: '18 декабря · 19:00',
       title: 'Гайд по игристым',
@@ -81,7 +81,7 @@
     {
       id: 'oysters',
       wine: 'oysters',
-      moodText: 'Оттенок: Ледяной жемчуг Устриц',
+      moodText: 'Устрицы и лёд',
       tags: ['company', 'bubbles'],
       date: 'Сезон устриц',
       title: 'Oysters, please',
@@ -100,7 +100,7 @@
     {
       id: 'corporate',
       wine: 'corporate',
-      moodText: 'Оттенок: Ночной бархат · Корпоратив',
+      moodText: 'Вечерний бархат · Корпоратив',
       tags: ['company'],
       date: 'Декабрь · по договорённости',
       title: 'Без «как обычно»',
@@ -120,22 +120,22 @@
 
   const FORMATS = {
     corp: {
-      label: 'Новогодний корпоратив',
+      prompt: 'хотим провести новогодний корпоратив',
       img: 'assets/tasting-table.jpg',
       tag: 'W&W by Simple или ваша площадка'
     },
     private: {
-      label: 'Выездная дегустация / индивидуальная программа',
+      prompt: 'планируем выездную дегустацию',
       img: 'assets/autumn-picnic.jpg',
       tag: 'Дома · На природе · На вашей площадке'
     },
     oyster: {
-      label: 'Oyster Evening / коллаборация',
+      prompt: 'хотим устроить устричный вечер или совместное событие',
       img: 'assets/oysters-ice.jpg',
       tag: 'Oyster Evening · Совместные события'
     },
     tours: {
-      label: 'Винный тур / новогодние подарки',
+      prompt: 'интересует винный тур или корпоративные подарки к Новому году',
       img: 'assets/sketch-notebook.jpg',
       tag: 'Крым · Подарки к Новому году'
     }
@@ -203,7 +203,7 @@
               <p class="label-quote">${it.quote}</p>
               <div class="label-foot">
                 <button type="button" class="flip-trigger" data-flip>Контрэтикетка ↻</button>
-                <button type="button" class="book-trigger" data-book="${it.id}">Занять место →</button>
+                <button type="button" class="book-trigger" data-book="${it.id}">${it.askSeats ? 'Занять место →' : 'Обсудить дату →'}</button>
               </div>
             </div>
           </div>
@@ -220,8 +220,8 @@
                 ${it.specs.map(s => `<li><span>${s[0]}</span><strong>${s[1]}</strong></li>`).join('')}
               </ul>
               <div class="label-foot">
-                <button type="button" class="flip-trigger" data-flip>↺ Лицевая</button>
-                <button type="button" class="book-trigger" data-book="${it.id}">Забронировать →</button>
+                <button type="button" class="flip-trigger" data-flip>↺ Этикетка</button>
+                <button type="button" class="book-trigger" data-book="${it.id}">${it.askSeats ? 'Забронировать →' : 'Обсудить дату →'}</button>
               </div>
             </div>
           </div>
@@ -231,7 +231,7 @@
 
     if (visibleList[0]) {
       setWineMood(visibleList[0].wine, visibleList[0].moodText);
-      deckCounter.textContent = `01 / 0${visibleList.length} · Тапните «Контрэтикетка ↻»`;
+      deckCounter.textContent = `01 / 0${visibleList.length}`;
     }
     bindDeckEvents();
   }
@@ -252,7 +252,7 @@
       entries.forEach(en => {
         if (en.isIntersecting) {
           setWineMood(en.target.dataset.wine, en.target.dataset.mood);
-          deckCounter.textContent = `0${en.target.dataset.index} / 0${visibleList.length} · Тапните «Контрэтикетка ↻»`;
+          deckCounter.textContent = `0${en.target.dataset.index} / 0${visibleList.length}`;
         }
       });
     }, { root: deck, threshold: 0.65 });
@@ -376,7 +376,7 @@
     const fmt = FORMATS[activeFmt];
     briefImg.src = fmt.img;
     briefTag.textContent = fmt.tag;
-    const msg = `Мария, привет! Планируем событие: ${fmt.label.toLowerCase()}, ориентировочно ${activeGuests}. Подскажите свободные даты и варианты?`;
+    const msg = `Мария, привет! ${fmt.prompt[0].toUpperCase()}${fmt.prompt.slice(1)}, ориентировочно ${activeGuests}. Подскажите свободные даты и варианты?`;
     briefDraft.textContent = msg;
     briefWa.href = WA_LINK;
   }
@@ -424,7 +424,10 @@
     if (!activeEvent.askSeats) {
       return `Мария, привет! Хочу обсудить корпоратив «${activeEvent.title}» в декабре. Какие даты свободны?`;
     }
-    const seats = activeSeats === '4+' ? 'компанию 4+ человек' : (activeSeats === '1' ? '1 место' : `${activeSeats} места`);
+    const seats = activeSeats === '4+' ? 'компанию от 4 человек' : (activeSeats === '1' ? '1 место' : `${activeSeats} места`);
+    if (activeEvent.id === 'oysters') {
+      return `Мария, привет! Хочу на устричный вечер «${activeEvent.title}» (${seats}). Когда ближайший в W&W by Simple?`;
+    }
     return `Мария, привет! Хочу забронировать ${seats} на вечер «${activeEvent.title}» (${activeEvent.date}).`;
   }
 
@@ -440,12 +443,12 @@
     sheetTitle.textContent = ev.title;
     sheetQuote.textContent = ev.quote;
     sheetDesc.textContent = ev.desc;
-    sheetLoc.textContent = 'W&W by Simple · ул. Партизанская, 70';
+    sheetLoc.textContent = ev.id === 'corporate' ? 'W&W by Simple или ваша площадка' : 'W&W by Simple · ул. Партизанская, 70';
     sheetPrice.textContent = ev.price;
     sheetSeatsWrap.style.display = ev.askSeats ? 'block' : 'none';
     sheetSeatsBtns.forEach(b => b.classList.toggle('is-active', b.dataset.seats === '1'));
     document.getElementById('sheet-ics').style.display = ['riesling', 'champagne', 'sparkling', 'burgundy'].includes(ev.id) ? '' : 'none';
-    sheetLoc.textContent = ev.id === 'corporate' ? 'W&W by Simple или ваша площадка' : 'W&W by Simple · ул. Партизанская, 70';
+    sheetWa.textContent = ev.askSeats ? 'Занять место в WhatsApp ↗' : 'Обсудить в WhatsApp ↗';
 
     sheetBg.hidden = false;
     document.body.style.overflow = 'hidden';
