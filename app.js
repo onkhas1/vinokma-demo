@@ -558,86 +558,35 @@
     }
   }
 
-  // ---------- Sticky Portal Hero & ScrollTrigger Scenes ----------
+  // ---------- Sticky Portal Hero (Zero-Jitter CSS State Machine) ----------
   function initMonumentMotion() {
-    const media = document.getElementById('portal-media');
-    const cover = document.getElementById('portal-cover');
-    const reveal = document.getElementById('portal-reveal');
-    const fade = document.getElementById('portal-fade');
+    const coverAct = document.getElementById('act-1');
     const dock = document.querySelector('.mobile-dock');
-    if (!media || !cover || !reveal) return;
+    if (!coverAct) return;
 
-    if (!window.gsap || !window.ScrollTrigger || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      media.style.transform = 'none';
-      if (fade) fade.style.opacity = '0';
-      cover.style.opacity = '0';
-      reveal.style.opacity = '1';
-      reveal.style.transform = 'none';
-      reveal.classList.add('is-interactive');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      coverAct.classList.add('is-expanded');
       if (dock) dock.classList.add('is-shown');
       return;
     }
 
-    const gsap = window.gsap;
-    gsap.registerPlugin(window.ScrollTrigger);
-    window.ScrollTrigger.config({ ignoreMobileResize: true });
-    const isDesktop = window.innerWidth >= 900;
-    const startScale = isDesktop ? 0.68 : 0.86;
-    const startY = isDesktop ? 8 : 4;
-
-    // Entrance: gentle wordmark & frame settle
-    gsap.from('.portal-word', {
-      y: 18,
-      opacity: 0,
-      duration: 0.9,
-      delay: 0.08,
-      ease: 'expo.out'
-    });
-    gsap.fromTo(media,
-      { scale: startScale * 0.92, yPercent: startY, opacity: 0.6 },
-      { scale: startScale, yPercent: startY, opacity: 1, duration: 1.0, delay: 0.05, ease: 'expo.out' }
-    );
-
-    // Scroll scene: pure GPU transform + opacity (zero clip-path repaints)
-    const scrollTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '#act-1',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: self => {
-          reveal.classList.toggle('is-interactive', self.progress > 0.38);
-          if (dock) dock.classList.toggle('is-shown', self.progress > 0.55);
-        }
+    let expanded = false;
+    function syncScrollState() {
+      const y = window.scrollY;
+      if (!expanded && y > 24) {
+        expanded = true;
+        coverAct.classList.add('is-expanded');
+      } else if (expanded && y < 12) {
+        expanded = false;
+        coverAct.classList.remove('is-expanded');
       }
-    });
-
-    scrollTl
-      .fromTo(media,
-        { scale: startScale, yPercent: startY },
-        { scale: 1, yPercent: 0, ease: 'none', duration: 0.48 },
-        0
-      )
-      .to('.portal-media__fade', { opacity: 0, ease: 'none', duration: 0.42 }, 0)
-      .to('.portal-media__scrim', { opacity: 1, ease: 'none', duration: 0.44 }, 0.08)
-      .to('.portal-word', { scale: 1.1, opacity: 0, ease: 'none', duration: 0.28 }, 0)
-      .to('.portal-cover__top, .portal-cover__bottom', { opacity: 0, ease: 'none', duration: 0.25 }, 0)
-      .to(reveal, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.35 }, 0.3);
-
-    gsap.fromTo('.footer__word',
-      { yPercent: 28, opacity: 0.4 },
-      {
-        yPercent: 10,
-        opacity: 0.94,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.footer--monument',
-          start: 'top bottom',
-          end: 'bottom bottom',
-          scrub: true
-        }
+      if (dock) {
+        dock.classList.toggle('is-shown', y > 160);
       }
-    );
+    }
+
+    window.addEventListener('scroll', syncScrollState, { passive: true });
+    syncScrollState();
   }
 
   // Init
